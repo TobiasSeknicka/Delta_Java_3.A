@@ -1,6 +1,7 @@
 package accounts.services;
 
 import accounts.*;
+import com.google.inject.Inject;
 import factories.logging.AccountCreator;
 import people.Owner;
 
@@ -16,6 +17,7 @@ public class AccountService {
     private final AccountCreator<SavingAccount> savingAccountCreator;
     private final AccountCreator<BusinessAccount> businessAccountCreator;
 
+    @Inject
     public AccountService(AccountCreator<CurrentAccount> currentAccountCreator,
                           AccountCreator<StudentAccount> studentAccountCreator,
                           AccountCreator<SavingAccount> savingAccountCreator,

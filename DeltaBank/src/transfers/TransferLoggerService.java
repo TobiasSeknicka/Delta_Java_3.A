@@ -4,7 +4,9 @@ import transactions.Transaction;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.google.inject.Singleton;
 
+@Singleton
 public class TransferLoggerService {
 
     private List<Transaction> transactions = new ArrayList<>();

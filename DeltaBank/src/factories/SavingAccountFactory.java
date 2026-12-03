@@ -1,6 +1,7 @@
 package factories;
 
 import accounts.SavingAccount;
+import com.google.inject.Inject;
 import generators.AccountNumberGenerator;
 import people.Owner;
 
@@ -8,6 +9,7 @@ public class SavingAccountFactory {
 
     private final AccountNumberGenerator generator;
 
+    @Inject
     public SavingAccountFactory(AccountNumberGenerator generator) {
         this.generator = generator;
     }

@@ -3,6 +3,7 @@ package accounts.serialization;
 import accounts.BankAccount;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.google.inject.Inject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ public class BankAccountJacksonXmlSerializationService implements BankAccountSer
     private final BankAccountSerializeFactory bankAccountSerializeFactory;
     private final XmlMapper xmlMapper;
 
+    @Inject
     public BankAccountJacksonXmlSerializationService(BankAccountSerializeFactory bankAccountSerializeFactory, XmlMapper xmlMapper) {
         this.bankAccountSerializeFactory = bankAccountSerializeFactory;
         this.xmlMapper = xmlMapper;

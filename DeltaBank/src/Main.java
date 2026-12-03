@@ -1,6 +1,9 @@
 import accounts.*;
 import accounts.serialization.*;
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 import creditCards.CreditCard;
+import di.BankModule;
 import factories.*;
 import people.Owner;
 import transactions.Transaction;
@@ -8,8 +11,6 @@ import transfers.AccountTransferService;
 import transfers.TransferLoggerService;
 import transfers.TransferService;
 import accounts.services.AccountService;
-import di.Container;
-import di.ContainerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,105 +19,10 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // vsechno se vytvori a propoji v ContainerFactory
-        Container container = new ContainerFactory().create();
 
-        TransferLoggerService logger = container.getTransferLoggerService();
-        TransferService transferService = container.getTransferService();
-        AccountTransferService accountTransferService = container.getAccountTransferService();
-        AccountService accountService = container.getAccountService();
-        OwnerFactory ownerFactory = container.getOwnerFactory();
-        CreditCardFactory creditCardFactory = container.getCreditCardFactory();
-
-        Owner owner = ownerFactory.createOwner("Tobias", "Seknicka");
-
-        BankAccount bankAccount = accountService.createCurrentAccount(owner, 2000);
-        BankAccount studentAccount = accountService.createStudentAccount(owner, 100);
-        BankAccount savingAccount = accountService.createSavingAccount(owner, 100);
-        BankAccount businessAccount = accountService.createBusinessAccount(owner, 1000);
-        CreditCard creditCard = creditCardFactory.createCreditCard(owner, 500);
-
-        List<BankAccount> accounts = accountService.getAccounts();
-
-        for (BankAccount account : accounts) {
-            if (account instanceof InterestPoint) {
-                ((InterestPoint) account).calculateInterest();
-            }
-        }
-
-        for (BankAccount account : accounts) {
-            if (account instanceof StudentAccount) {
-                StudentAccount overrideAccount = (StudentAccount) account;
-                System.out.println("school: " + overrideAccount.getSchool());
-            }
-        }
-
-        transferService.withdraw(businessAccount, 50);
-        transferService.addToBalance(savingAccount, 1000);
-
-        transferService.addToBalance(bankAccount, 500);
-        transferService.withdraw(bankAccount, 500);
-
-        transferService.withdraw(studentAccount, 5000);
-
-        transferService.addToBalance(creditCard, 1000);
-        transferService.withdraw(creditCard, 100);
-
-        accountTransferService.transfer(bankAccount, savingAccount, 300);
-        accountTransferService.transfer(businessAccount, bankAccount, 100);
-
-        try {
-            accountTransferService.transfer(bankAccount, bankAccount, 100);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-
-        try {
-            accountTransferService.transfer(bankAccount, savingAccount, -50);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-
-        try {
-            accountTransferService.transfer(bankAccount, savingAccount, 1000000);
-        } catch (RuntimeException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-
-        businessAccount.setCurrency("EUR");
-
-        System.out.println("current balance: " + bankAccount.getBalance() + " " + bankAccount.getCurrency()
-                + " (" + bankAccount.getBalanceConverted() + ")");
-        System.out.println("saving balance: " + savingAccount.getBalance() + " " + savingAccount.getCurrency()
-                + " (" + savingAccount.getBalanceConverted() + ")");
-        System.out.println("business balance: " + businessAccount.getBalance() + " " + businessAccount.getCurrency()
-                + " (" + businessAccount.getBalanceConverted() + ")");
-        System.out.println("student balance: " + studentAccount.getBalance() + " " + studentAccount.getCurrency()
-                + " (" + studentAccount.getBalanceConverted() + ")");
-        System.out.println("credit card balance: " + creditCard.getBalance());
-
-        System.out.println("current number: " + bankAccount.getAccountNumber());
-        System.out.println("student number: " + studentAccount.getAccountNumber());
-        System.out.println("saving number: " + savingAccount.getAccountNumber());
-        System.out.println("business number: " + businessAccount.getAccountNumber());
-
-        System.out.println("=== HISTORIE TRANSAKCI ===");
-        logger.printAll();
-
-        System.out.println("=== HISTORIE BEZNEHO UCTU ===");
-        for (Transaction t : logger.getByAccount(bankAccount.getAccountNumber())) {
-            System.out.println(t);
-        }
-
-        List<BankAccountSerializationService> serializers = new ArrayList<>();
-        serializers.add(container.getGsonSerializationService());
-        serializers.add(container.getJacksonXmlSerializationService());
-
-        for (BankAccountSerializationService serializer : serializers) {
-            System.out.println("=== " + serializer.getClass().getSimpleName() + " ===");
-            System.out.println(serializer.serialize(bankAccount));
-            System.out.println(serializer.serializeAll(accounts));
-        }
+        Injector injector = Guice.createInjector(new BankModule());
+        App app = injector.getInstance(App.class);
+        app.run();
 
     }
 }

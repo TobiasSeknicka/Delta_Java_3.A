@@ -2,6 +2,7 @@ package transfers;
 
 import accounts.BankAccount;
 import accounts.BusinessAccount;
+import com.google.inject.Inject;
 import factories.TransactionFactory;
 import notifiers.Notifier;
 
@@ -14,6 +15,7 @@ public class AccountTransferService {
     private final TransferService transferService;
     private final TransactionFactory transactionFactory;
 
+    @Inject
     public AccountTransferService(TransferLoggerService logger,
                                   TransferService transferService,
                                   Notifier notifier,
